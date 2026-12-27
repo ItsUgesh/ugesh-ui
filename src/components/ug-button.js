@@ -1,6 +1,7 @@
 import { upgradeProperty } from '../utils/upgrade-property.js';
 
 const VARIANTS = ['primary', 'secondary'];
+const TYPES = ['button', 'submit', 'reset'];
 
 // Parsed once, then cloned for every instance.
 const template = document.createElement('template');
@@ -14,8 +15,11 @@ template.innerHTML = `
       display: none;
     }
 
-    /* Also stops clicks on slotted children of a disabled button. */
-    :host([disabled]) {
+    /*
+     * :disabled also matches when a parent fieldset is disabled.
+     * This also stops clicks on slotted children of a disabled button.
+     */
+    :host(:disabled) {
       pointer-events: none;
     }
 
@@ -58,11 +62,14 @@ template.innerHTML = `
  * A button with two visual variants and a disabled state.
  *
  * It wraps a native `<button>`, so focus, Enter, Space and the button role
- * come from the browser. It is not form-associated: it will not submit a form.
+ * come from the browser. A native button inside a shadow root cannot reach a
+ * form outside it, so the element is form-associated and uses ElementInternals
+ * to submit or reset the form that owns it.
  *
  * @element ug-button
  *
  * @attr {"primary"|"secondary"} [variant="primary"] - Visual style.
+ * @attr {"button"|"submit"|"reset"} [type="button"] - What it does in a form.
  * @attr {boolean} disabled - Blocks interaction and removes it from the tab order.
  *
  * @slot - The button label.
@@ -80,13 +87,18 @@ template.innerHTML = `
  * <ug-button variant="secondary">Cancel</ug-button>
  */
 export class UgButton extends HTMLElement {
+  static formAssociated = true;
   static observedAttributes = ['disabled'];
+
+  /** @type {ElementInternals} */
+  #internals;
 
   /** @type {HTMLButtonElement} */
   #button;
 
   constructor() {
     super();
+    this.#internals = this.attachInternals();
     // delegatesFocus lets host.focus() reach the inner button.
     const root = this.attachShadow({ mode: 'open', delegatesFocus: true });
     root.append(template.content.cloneNode(true));
@@ -96,6 +108,7 @@ export class UgButton extends HTMLElement {
   /** Runs every time the element enters the document, including moves. */
   connectedCallback() {
     upgradeProperty(this, 'variant');
+    upgradeProperty(this, 'type');
     upgradeProperty(this, 'disabled');
     this.#button.addEventListener('click', this.#onClick);
   }
@@ -106,14 +119,20 @@ export class UgButton extends HTMLElement {
   }
 
   /**
-   * Copies the host's disabled state to the native button.
-   *
    * @param {string} name - Name of the changed attribute.
    */
   attributeChangedCallback(name) {
-    if (name === 'disabled') {
-      this.#button.disabled = this.disabled;
-    }
+    if (name === 'disabled') this.#syncDisabled();
+  }
+
+  /** Runs when a parent `<fieldset>` is disabled or enabled. */
+  formDisabledCallback() {
+    this.#syncDisabled();
+  }
+
+  /** Copies the effective disabled state to the native button. */
+  #syncDisabled() {
+    this.#button.disabled = this.matches(':disabled');
   }
 
   /**
@@ -127,6 +146,27 @@ export class UgButton extends HTMLElement {
 
   set variant(value) {
     this.setAttribute('variant', value);
+  }
+
+  /**
+   * What the button does in a form. Unknown values fall back to "button".
+   * @type {"button"|"submit"|"reset"}
+   */
+  get type() {
+    const value = this.getAttribute('type');
+    return TYPES.includes(value) ? value : 'button';
+  }
+
+  set type(value) {
+    this.setAttribute('type', value);
+  }
+
+  /**
+   * The form that owns this button, if any.
+   * @type {HTMLFormElement|null}
+   */
+  get form() {
+    return this.#internals.form;
   }
 
   /**
@@ -151,6 +191,10 @@ export class UgButton extends HTMLElement {
         composed: true, // may cross the shadow roots it is nested in
       })
     );
+
+    // requestSubmit() runs validation and fires "submit". submit() does neither.
+    if (this.type === 'submit') this.form?.requestSubmit();
+    if (this.type === 'reset') this.form?.reset();
   };
 }
 
