@@ -15,6 +15,10 @@ cd ugesh-ui
 npx serve .
 ```
 
+## Run the tests
+
+Open `/tests/` on the local server. The tests run in the browser on a page with no dependencies, and a summary appears at the top.
+
 ## Use it
 
 ```html
@@ -36,7 +40,8 @@ You can also import one component: `import './src/components/ug-button.js'`.
 | Attribute / property | Type | Default | Description |
 |---|---|---|---|
 | `variant` | `primary` \| `secondary` | `primary` | Visual style |
-| `disabled` | boolean | `false` | Blocks interaction |
+| `type` | `button` \| `submit` \| `reset` | `button` | What it does in a form |
+| `disabled` | boolean | `false` | Blocks interaction. A disabled parent `<fieldset>` does the same. |
 
 | Slot | Content |
 |---|---|
@@ -85,7 +90,7 @@ The viewport width is not involved.
 
 | Attribute | Property | Type | Default | Description |
 |---|---|---|---|---|
-| `selected` | `selected` | number | `0` | Index of the selected tab |
+| `selected` | `selected` | number | `0` | Index of the selected tab. A missing or disabled tab falls back to the first enabled one. |
 | `label` | none | string | none | Accessible name of the tab list |
 
 | Slot | Content |
@@ -126,10 +131,13 @@ ug-button::part(button) {
 
 - **The card's host is the query container.** An element cannot be styled by a query against itself, so the queries style the elements inside it.
 - **Tabs and panels stay in the light DOM.** ARIA id references do not cross a shadow boundary.
+- **The button is form-associated.** A native submit button inside a shadow root cannot reach a form outside it, so `ug-button` uses `ElementInternals`.
 - **Events are composed.** They can leave every shadow root they are nested in.
 - **Tokens have fallbacks in each component.** Defaults are not declared on `:host`, because that would override values inherited from the page.
 
 ## Known limits
 
-- `ug-button` is not form-associated, so it does not submit forms.
+- `ug-button` does not send its own name and value with a form.
+- Pressing Enter in a form with several text fields does not submit it, because browsers look for a native submit button.
+- `ug-tabs` does not notice when a tab is disabled later. Set `selected` again to refresh it.
 - `ug-card` needs a width from its parent, because `inline-size` containment ignores the width of its content.
