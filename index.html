@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ugesh-ui: native Web Components</title>
+    <meta name="description" content="A small library of native Web Components with container queries, theming and keyboard support.">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="src/tokens.css">
+    <link rel="stylesheet" href="demo/demo.css">
+    <script type="module" src="src/index.js"></script>
+    <script type="module" src="demo/demo.js"></script>
+  </head>
+  <body>
+    <header class="page-header">
+      <div>
+        <h1>ugesh-ui</h1>
+        <p>Three native Web Components. Plain JavaScript, no framework, no build step.</p>
+      </div>
+      <ug-button id="theme-toggle" variant="secondary">Use dark theme</ug-button>
+    </header>
+
+    <main>
+      <section aria-labelledby="card-heading">
+        <h2 id="card-heading">ug-card</h2>
+        <p>Change the container width. The card goes side by side at 480px, and your window size plays no part.</p>
+
+        <div class="controls">
+          <label for="width">Container width</label>
+          <input id="width" type="range" min="240" max="900" value="640">
+          <output id="width-output" for="width"></output>
+        </div>
+
+        <div id="resizable" class="resizable">
+          <ug-card>
+            <img slot="image" src="demo/images/valley.svg" alt="Illustration of snowy peaks above a valley">
+            <h3 slot="title">Langtang Valley</h3>
+            <p>A trekking valley north of Kathmandu, with yak pastures, monasteries and glacier views.</p>
+            <ug-button slot="actions">View route</ug-button>
+            <ug-button slot="actions" variant="secondary">Save</ug-button>
+          </ug-card>
+        </div>
+
+        <h3>Same markup, two columns</h3>
+        <p>Both cards use the same HTML. Only the column width differs.</p>
+        <div class="columns">
+          <ug-card>
+            <img slot="image" src="demo/images/lake.svg" alt="Illustration of a blue lake below mountains">
+            <h4 slot="title">Rara Lake</h4>
+            <p>The largest lake in Nepal, in the far north-west.</p>
+          </ug-card>
+          <ug-card>
+            <img slot="image" src="demo/images/lake.svg" alt="Illustration of a blue lake below mountains">
+            <h4 slot="title">Rara Lake</h4>
+            <p>The largest lake in Nepal, in the far north-west.</p>
+          </ug-card>
+        </div>
+      </section>
+
+      <section aria-labelledby="button-heading">
+        <h2 id="button-heading">ug-button</h2>
+        <p>Each press sends a composed <code>ug-press</code> event. One listener on the document catches them all.</p>
+        <div class="row">
+          <ug-button>Primary</ug-button>
+          <ug-button variant="secondary">Secondary</ug-button>
+          <ug-button id="toggle-target" disabled>Disabled</ug-button>
+          <ug-button id="toggle-disabled" variant="secondary">Toggle disabled</ug-button>
+        </div>
+      </section>
+
+      <section aria-labelledby="tabs-heading">
+        <h2 id="tabs-heading">ug-tabs</h2>
+        <p>Focus a tab, then use the Left, Right, Home and End keys.</p>
+        <ug-tabs label="Component concepts">
+          <button slot="tab" type="button">Slots</button>
+          <button slot="tab" type="button">Events</button>
+          <button slot="tab" type="button" disabled>Disabled</button>
+          <button slot="tab" type="button">Theming</button>
+          <div slot="panel">Slotted content stays in the light DOM. The shadow root only decides where it appears.</div>
+          <div slot="panel">A composed event can leave the shadow root. Outside, its target is the host element.</div>
+          <div slot="panel">This panel belongs to the disabled tab.</div>
+          <div slot="panel">Custom properties inherit into the shadow root. Parts open chosen elements to page styles.</div>
+        </ug-tabs>
+      </section>
+
+      <section aria-labelledby="theming-heading">
+        <h2 id="theming-heading">Theming</h2>
+        <p>The first card changes custom properties. The second is styled from the page with <code>::part()</code>.</p>
+        <div class="columns even">
+          <ug-card class="brand">
+            <h3 slot="title">Custom properties</h3>
+            <p>New accent, surface and radius values.</p>
+            <ug-button slot="actions">Themed button</ug-button>
+          </ug-card>
+          <ug-card class="parts">
+            <h3 slot="title">CSS parts</h3>
+            <p>A dashed border and a pill-shaped button.</p>
+            <ug-button slot="actions">Styled part</ug-button>
+          </ug-card>
+        </div>
+      </section>
+
+      <section aria-labelledby="log-heading">
+        <h2 id="log-heading">Event log</h2>
+        <p>Press any button or switch tabs. The five latest events show here.</p>
+        <ol id="log" class="log" aria-live="polite"></ol>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <a href="https://github.com/ItsUgesh/ugesh-ui">Source and documentation on GitHub</a>
+    </footer>
+  </body>
+</html>

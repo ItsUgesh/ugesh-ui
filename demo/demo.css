@@ -1,0 +1,154 @@
+/* Styles for the demo page only. The library does not need this file. */
+:root {
+  --page: #f1f4fa;
+}
+
+[data-theme="dark"] {
+  --page: #101625;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+  background: var(--page);
+  color: var(--ug-color-text);
+  font: 1rem/1.6 system-ui, "Segoe UI", sans-serif;
+}
+
+/* Avoid a flash of unstyled panels before the script runs. */
+ug-tabs:not(:defined) > [slot="panel"] {
+  display: none;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2.5rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+}
+
+section > h3 {
+  margin: 2.5rem 0 0;
+}
+
+section > p {
+  max-width: 42rem;
+  margin: 0 0 1.25rem;
+  color: var(--ug-color-muted);
+}
+
+section {
+  margin-top: 4rem;
+}
+
+a {
+  color: var(--ug-color-accent);
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.page-header p {
+  margin: 0.5rem 0 0;
+  color: var(--ug-color-muted);
+}
+
+.page-footer {
+  margin-top: 4rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.controls input {
+  flex: 1 1 12rem;
+  max-width: 24rem;
+  accent-color: var(--ug-color-accent);
+}
+
+.controls output {
+  font-variant-numeric: tabular-nums;
+}
+
+.resizable {
+  max-width: 100%;
+  min-width: 15rem;
+  padding: 0.75rem;
+  overflow: auto;
+  border: 1px dashed var(--ug-color-muted);
+  resize: horizontal;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.columns {
+  display: grid;
+  align-items: start;
+  gap: 1.25rem;
+}
+
+@media (min-width: 52rem) {
+  .columns {
+    grid-template-columns: 1fr 2fr;
+  }
+
+  .columns.even {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Theming with custom properties: they inherit through the shadow root. */
+.brand {
+  --ug-color-accent: #0f766e;
+  --ug-color-on-accent: #ffffff;
+  --ug-color-surface: #e3f5f1;
+  --ug-color-text: #10312d;
+  --ug-color-border: #8fc7bd;
+  --ug-radius: 1rem;
+}
+
+/* Theming with parts: only elements that carry a part attribute match. */
+.parts::part(card) {
+  border: 2px dashed var(--ug-color-accent);
+}
+
+.parts ug-button::part(button) {
+  border-radius: 99px;
+}
+
+.log {
+  min-height: 9rem;
+  margin: 0;
+  padding: 1rem 1rem 1rem 2.5rem;
+  border: 1px solid var(--ug-color-border);
+  border-radius: var(--ug-radius);
+  background: var(--ug-color-surface);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.875rem;
+}
