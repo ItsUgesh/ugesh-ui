@@ -137,7 +137,11 @@ export class UgTabs extends HTMLElement {
     if (oldValue === newValue) return;
 
     if (name === 'label') {
-      this.#tablist.setAttribute('aria-label', newValue ?? '');
+      if (newValue === null) {
+        this.#tablist.removeAttribute('aria-label');
+      } else {
+        this.#tablist.setAttribute('aria-label', newValue);
+      }
     } else {
       this.#render();
     }
@@ -161,12 +165,24 @@ export class UgTabs extends HTMLElement {
     return this.#tabSlot.assignedElements();
   }
 
+  /**
+   * Finds the tab to show. A missing or disabled tab falls back to the first
+   * enabled one, so a panel that the user cannot reach is never open.
+   *
+   * @param {HTMLElement[]} tabs - The slotted tabs.
+   * @returns {number} The index to select.
+   */
+  #resolveIndex(tabs) {
+    const requested = tabs[this.selected];
+    if (requested && !requested.disabled) return this.selected;
+    return Math.max(0, tabs.findIndex((tab) => !tab.disabled));
+  }
+
   /** Writes roles, states and visibility to match the selected index. */
   #render = () => {
     const tabs = this.#tabs;
     const panels = this.#panelSlot.assignedElements();
-    // An index past the end falls back to the first tab.
-    const selected = this.selected < tabs.length ? this.selected : 0;
+    const selected = this.#resolveIndex(tabs);
 
     tabs.forEach((tab, index) => {
       const isSelected = index === selected;
