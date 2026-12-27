@@ -19,14 +19,35 @@ new ResizeObserver(([entry]) => {
   widthOutput.value = `Card: ${Math.round(entry.contentRect.width)}px`;
 }).observe(resizableCard);
 
-/* Theme */
+/* Theme: a saved choice wins, otherwise follow the system setting. */
+const THEME_KEY = 'ugesh-ui-theme';
+
+// Storage throws when the browser blocks it, so both helpers allow failure.
+const readTheme = () => {
+  try {
+    return localStorage.getItem(THEME_KEY);
+  } catch {
+    return null;
+  }
+};
+const saveTheme = (theme) => {
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // The theme still works for this visit.
+  }
+};
+
 const setTheme = (theme) => {
   document.documentElement.dataset.theme = theme;
   themeToggle.textContent = theme === 'dark' ? 'Use light theme' : 'Use dark theme';
 };
-setTheme(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+const systemTheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+setTheme(readTheme() ?? systemTheme);
 themeToggle.addEventListener('ug-press', () => {
-  setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  setTheme(next);
+  saveTheme(next);
 });
 
 /* Disabled state through the property, which reflects to the attribute */
