@@ -1,0 +1,28 @@
+/*
+ * ugesh-ui design tokens.
+ *
+ * Custom properties inherit through shadow roots, so setting them on :root
+ * (or on any wrapper) themes every component below it.
+ * Each component also has fallback values and works without this file.
+ */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --ug-color-accent: #1d4ed8;
+  --ug-color-on-accent: #ffffff;
+  --ug-color-surface: #ffffff;
+  --ug-color-text: #172033;
+  --ug-color-muted: #56607a;
+  --ug-color-border: #cbd2e0;
+  --ug-radius: 0.5rem;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ug-color-accent: #9db8ff;
+  --ug-color-on-accent: #0e1628;
+  --ug-color-surface: #1a2236;
+  --ug-color-text: #e8ecf6;
+  --ug-color-muted: #a9b3ca;
+  --ug-color-border: #3a4560;
+}
