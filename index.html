@@ -66,6 +66,15 @@
           <ug-button id="toggle-target" disabled>Disabled</ug-button>
           <ug-button id="toggle-disabled" variant="secondary">Toggle disabled</ug-button>
         </div>
+
+        <h3>Inside a form</h3>
+        <p>Empty the field and submit. The browser's own validation still runs.</p>
+        <form id="demo-form" class="row">
+          <label for="trail">Trail name</label>
+          <input id="trail" name="trail" value="Langtang Valley" required>
+          <ug-button type="submit">Submit</ug-button>
+          <ug-button type="reset" variant="secondary">Reset</ug-button>
+        </form>
       </section>
 
       <section aria-labelledby="tabs-heading">
@@ -102,7 +111,7 @@
 
       <section aria-labelledby="log-heading">
         <h2 id="log-heading">Event log</h2>
-        <p>Press any button or switch tabs. The five latest events show here.</p>
+        <p>Press any button, switch tabs or submit the form. The five latest events show here.</p>
         <ol id="log" class="log" aria-live="polite"></ol>
       </section>
     </main>

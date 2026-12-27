@@ -36,12 +36,18 @@ document.querySelector('#toggle-disabled').addEventListener('ug-press', () => {
 });
 
 /* Event log: bubbling brings every event up to the document. */
-const logEvent = (event) => {
+const addLogEntry = (event, data) => {
   const item = document.createElement('li');
-  const target = event.target.localName;
-  item.textContent = `${event.type} from <${target}> ${JSON.stringify(event.detail)}`;
+  item.textContent = `${event.type} from <${event.target.localName}> ${JSON.stringify(data)}`;
   log.prepend(item);
   while (log.children.length > MAX_LOG_ENTRIES) log.lastElementChild.remove();
 };
-document.addEventListener('ug-press', logEvent);
-document.addEventListener('ug-tab-change', logEvent);
+for (const type of ['ug-press', 'ug-tab-change']) {
+  document.addEventListener(type, (event) => addLogEntry(event, event.detail));
+}
+
+/* Form: ug-button submits it, so validation and FormData work as usual. */
+document.querySelector('#demo-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  addLogEntry(event, Object.fromEntries(new FormData(event.target)));
+});
